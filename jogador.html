@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruptura — Visão do Jogador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0d0a04;--ink2:#1a1208;
+  --gold:#c49a3c;--gold-d:#8a6a2a;--gold-l:#e8c96a;
+  --parch:#e8dcc8;--parch2:#d4c4a0;--parch3:#c9b896;
+  --border:#5a3e1b;
+  --hp-c:#c0392b;--mp-c:#1a5276;--en-c:#1e6b3a;
+  --warn:#d35400;
+  --surface:#f5ede0;--surface2:#efe4cf;
+  --text:#1a1208;--text2:#4a3520;--text3:#7a6040;
+}
+html,body{min-height:100%;background:var(--ink);font-family:'Crimson Text',serif;color:var(--text)}
+
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{background:var(--ink2);border-bottom:2px solid var(--gold-d);padding:10px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}
+.header-title{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--parch);letter-spacing:5px;text-transform:uppercase}
+.header-sub{font-family:'Cinzel',serif;font-size:9px;color:var(--gold);letter-spacing:2px;margin-top:2px;text-transform:uppercase}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* ROUND */
+.round-banner{background:var(--ink);border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.round-lbl{font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-d)}
+.round-num{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--parch)}
+.sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+.init-strip{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.init-chip{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.5px;padding:2px 8px;border-radius:2px;background:var(--ink2);border:1px solid var(--border);color:var(--parch2)}
+.init-chip.current{background:var(--gold-d);color:var(--parch);border-color:var(--gold)}
+
+/* CONNECT */
+.connect-panel{max-width:480px;margin:60px auto;background:var(--surface);border:2px solid var(--gold-d);border-radius:8px;padding:32px;text-align:center}
+.connect-title{font-family:'Cinzel',serif;font-size:18px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text);margin-bottom:8px}
+.connect-sub{font-family:'Crimson Text',serif;font-size:15px;color:var(--text2);margin-bottom:24px;font-style:italic}
+.connect-input{width:100%;font-family:'Cinzel',serif;font-size:16px;letter-spacing:2px;text-transform:uppercase;border:2px solid var(--parch3);border-radius:4px;padding:10px 14px;outline:none;background:#fff;color:var(--text);text-align:center;margin-bottom:12px}
+.connect-input:focus{border-color:var(--gold-d)}
+.connect-btn{font-family:'Cinzel',serif;font-size:12px;letter-spacing:1px;background:var(--gold-d);color:var(--parch);border:none;padding:10px 28px;border-radius:4px;cursor:pointer;text-transform:uppercase;transition:.2s;width:100%}
+.connect-btn:hover{background:var(--gold)}
+.connect-hint{font-size:12px;color:var(--text3);font-style:italic;margin-top:10px;font-family:'Crimson Text',serif}
+.err-msg{color:#c0392b;font-size:12px;font-family:'Cinzel',serif;margin-top:8px;letter-spacing:.5px}
+
+/* PLAYERS GRID */
+.players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:16px 20px;flex:1}
+
+/* CARD */
+.pc-card{background:var(--surface);border:1px solid var(--parch3);border-radius:8px;overflow:hidden;transition:.4s}
+.pc-card.fallen{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.pc-card.my-card{border-color:var(--gold-d);box-shadow:0 0 0 2px var(--gold-d)}
+
+.pc-head{background:var(--ink2);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.pc-avatar{width:38px;height:38px;border-radius:50%;border:2px solid var(--gold-d);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--parch);flex-shrink:0}
+.pc-name{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--parch);letter-spacing:.5px}
+.pc-class{font-size:11.5px;color:var(--gold);font-style:italic}
+.pc-badge{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.5px;padding:2px 6px;border-radius:2px;border:1px solid;white-space:nowrap;margin-left:auto;flex-shrink:0}
+.badge-ok{color:#2ecc71;border-color:#2ecc71}
+.badge-low{color:var(--warn);border-color:var(--warn)}
+.badge-crit{color:#c0392b;border-color:#c0392b}
+.badge-fallen{color:var(--warn);border-color:var(--warn)}
+.badge-inactive{color:#666;border-color:#666}
+.you-badge{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.5px;padding:2px 7px;border-radius:2px;background:var(--gold-d);color:var(--parch);flex-shrink:0}
+
+.pc-bars{padding:10px 14px 6px;display:flex;flex-direction:column;gap:6px}
+.bar-row{display:flex;align-items:center;gap:7px}
+.bar-icon{font-size:13px;width:15px;text-align:center;flex-shrink:0}
+.bar-lbl{font-family:'Cinzel',serif;font-size:8.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);width:30px;flex-shrink:0}
+.bar-track{flex:1;height:10px;background:var(--parch3);border-radius:5px;overflow:hidden;border:.5px solid var(--border)}
+.bar-fill{height:100%;border-radius:5px;transition:width .6s ease}
+.bar-fill.hp{background:var(--hp-c)}
+.bar-fill.mp{background:var(--mp-c)}
+.bar-fill.en{background:var(--en-c)}
+.bar-val{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--text);min-width:60px;text-align:right}
+
+.conds{padding:5px 14px 10px;display:flex;flex-wrap:wrap;gap:4px;min-height:28px}
+.cond-tag{font-size:9.5px;font-family:'Cinzel',serif;letter-spacing:.3px;padding:2px 7px;border-radius:2px;border:1px solid}
+.ct-veneno{color:#1d8a3c;border-color:#1d8a3c;background:#e9f8f0}
+.ct-hemorragia{color:#922b21;border-color:#922b21;background:#fdf0ef}
+.ct-queimadura{color:#ca6f1e;border-color:#ca6f1e;background:#fef3e2}
+.ct-congelamento{color:#1a5276;border-color:#1a5276;background:#eaf3fb}
+.ct-sono{color:#76359a;border-color:#76359a;background:#f5eef8}
+.ct-loucura{color:#5d6d7e;border-color:#5d6d7e;background:#f2f3f4}
+.ct-caido{color:#ca6f1e;border-color:#ca6f1e;background:#fef3e2}
+.no-cond{font-size:11px;color:var(--text3);font-style:italic}
+
+/* STATUS BADGES */
+.live-badge{display:flex;align-items:center;gap:6px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px}
+.live-badge.ok{color:#2ecc71}
+.live-badge.off{color:#888}
+.live-dot{width:7px;height:7px;border-radius:50%;animation:pulse 2s infinite}
+.live-dot.ok{background:#2ecc71}
+.live-dot.off{background:#888;animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sala-pill{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);border:1px solid var(--gold-d);padding:3px 10px;border-radius:2px;letter-spacing:1px}
+
+.btn-disconnect{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.5px;background:transparent;color:var(--text3);border:1px solid var(--border);padding:4px 10px;border-radius:3px;cursor:pointer}
+.btn-disconnect:hover{color:var(--parch2);border-color:var(--parch2)}
+
+/* MY PLAYER SELECT */
+.my-select-bar{background:var(--ink);border-bottom:1px solid var(--border);padding:8px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.my-lbl{font-family:'Cinzel',serif;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--gold-d)}
+.my-select{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.5px;border:1px solid var(--gold-d);border-radius:3px;padding:4px 10px;background:var(--ink2);color:var(--parch);outline:none;cursor:pointer}
+.my-select option{background:var(--ink2);color:var(--parch)}
+
+/* LOG */
+.log-panel{background:var(--ink2);border-top:1px solid var(--border);padding:10px 20px}
+.log-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:0}
+.log-toggle-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-d)}
+.log-chevron{color:var(--gold-d);font-size:12px;margin-left:auto;transition:.3s}
+.log-chevron.open{transform:rotate(180deg)}
+.log-list{display:flex;flex-direction:column;gap:2px;margin-top:8px;max-height:140px;overflow-y:auto}
+.log-entry{font-size:11.5px;line-height:1.4;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;gap:6px}
+.log-time{font-family:'Cinzel',serif;font-size:8.5px;color:var(--gold-d);white-space:nowrap;margin-top:2px;flex-shrink:0}
+.log-txt{color:var(--parch2);font-family:'Crimson Text',serif}
+.log-dmg .log-txt{color:#e74c3c}
+.log-heal .log-txt{color:#2ecc71}
+.log-status .log-txt{color:#9b59b6}
+.log-info .log-txt{color:var(--gold)}
+
+.footer{background:var(--ink);border-top:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;justify-content:space-between;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;color:var(--gold-d)}
+
+/* WAITING */
+.waiting{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:10px;padding:40px 20px}
+.waiting-title{font-family:'Cinzel',serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-d);text-align:center}
+.waiting-sub{font-family:'Crimson Text',serif;font-size:14px;color:var(--text2);font-style:italic;text-align:center}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- HEADER always visible -->
+<div class="header">
+  <svg width="38" height="38" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="94" fill="none" stroke="#c49a3c" stroke-width="2.5"/>
+    <circle cx="100" cy="100" r="78" fill="none" stroke="#8a6a2a" stroke-width="1.2" stroke-dasharray="6,4"/>
+    <line x1="100" y1="6" x2="100" y2="194" stroke="#8a6a2a" stroke-width="1"/><line x1="6" y1="100" x2="194" y2="100" stroke="#8a6a2a" stroke-width="1"/>
+    <line x1="33" y1="33" x2="167" y2="167" stroke="#8a6a2a" stroke-width="1"/><line x1="167" y1="33" x2="33" y2="167" stroke="#8a6a2a" stroke-width="1"/>
+    <circle cx="100" cy="20" r="11" fill="none" stroke="#c49a3c" stroke-width="1.5"/>
+    <line x1="100" y1="10" x2="100" y2="29" stroke="#c49a3c" stroke-width="1.8"/><line x1="94" y1="21" x2="106" y2="21" stroke="#c49a3c" stroke-width="1.5"/>
+    <circle cx="100" cy="180" r="11" fill="none" stroke="#c49a3c" stroke-width="1.5"/>
+    <path d="M89 180 Q100 171 111 180 Q100 189 89 180Z" fill="none" stroke="#c49a3c" stroke-width="1.3"/>
+    <circle cx="100" cy="180" r="4" fill="none" stroke="#c49a3c" stroke-width="1.2"/><circle cx="100" cy="180" r="1.5" fill="#c49a3c"/>
+    <circle cx="20" cy="100" r="11" fill="none" stroke="#c49a3c" stroke-width="1.5"/>
+    <path d="M20 111 Q16 103 20 96 Q24 103 20 111Z" fill="#c49a3c"/>
+    <circle cx="180" cy="100" r="11" fill="none" stroke="#c49a3c" stroke-width="1.5"/>
+    <path d="M183 91 Q174 100 183 109 Q175 109 172 100 Q175 91 183 91Z" fill="#c49a3c"/>
+    <path d="M101 32 Q104 52 102 68 Q106 80 100 100 Q96 120 99 148 Q101 162 100 168" fill="none" stroke="#e8dcc8" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M102 55 Q92 48 82 44" fill="none" stroke="#e8dcc8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M103 58 Q113 50 122 46" fill="none" stroke="#e8dcc8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M99 125 Q89 120 78 118" fill="none" stroke="#e8dcc8" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M100 128 Q110 122 120 120" fill="none" stroke="#e8dcc8" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>
+  <div>
+    <div class="header-title">Ruptura</div>
+    <div class="header-sub">Visão do Jogador</div>
+  </div>
+  <div class="header-right" id="header-right">
+    <div class="live-badge off" id="conn-status"><span class="live-dot off" id="conn-dot"></span><span id="conn-label">Desconectado</span></div>
+  </div>
+</div>
+
+<!-- CONNECT SCREEN -->
+<div id="connect-screen" style="flex:1;display:flex;align-items:flex-start;justify-content:center;padding-top:40px">
+  <div class="connect-panel">
+    <svg width="56" height="56" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px">
+      <circle cx="100" cy="100" r="94" fill="none" stroke="#c49a3c" stroke-width="2.5"/>
+      <circle cx="100" cy="100" r="78" fill="none" stroke="#8a6a2a" stroke-width="1.2" stroke-dasharray="6,4"/>
+      <line x1="100" y1="6" x2="100" y2="194" stroke="#8a6a2a" stroke-width="1"/><line x1="6" y1="100" x2="194" y2="100" stroke="#8a6a2a" stroke-width="1"/>
+      <line x1="33" y1="33" x2="167" y2="167" stroke="#8a6a2a" stroke-width="1"/><line x1="167" y1="33" x2="33" y2="167" stroke="#8a6a2a" stroke-width="1"/>
+      <path d="M101 32 Q104 52 102 68 Q106 80 100 100 Q96 120 99 148 Q101 162 100 168" fill="none" stroke="#5a3e1b" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M102 55 Q92 48 82 44" fill="none" stroke="#5a3e1b" stroke-width="2" stroke-linecap="round"/>
+      <path d="M103 58 Q113 50 122 46" fill="none" stroke="#5a3e1b" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="connect-title">Entrar na Sessão</div>
+    <div class="connect-sub">Peça o código da sala ao Mestre</div>
+    <input id="code-input" class="connect-input" placeholder="RUPTURA-XXXX" maxlength="20" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')connect()">
+    <input id="player-name-input" class="connect-input" style="margin-top:8px;font-family:'Crimson Text',serif;font-size:15px;letter-spacing:0;text-transform:none" placeholder="Seu nome (opcional)">
+    <button class="connect-btn" onclick="connect()">Entrar na Mesa</button>
+    <div id="conn-err" class="err-msg"></div>
+    <div class="connect-hint">O código aparece no canto superior direito do painel do Mestre.<br>Jogador e Mestre precisam estar no mesmo computador ou rede local.</div>
+  </div>
+</div>
+
+<!-- GAME SCREEN (hidden until connected) -->
+<div id="game-screen" style="display:none;flex-direction:column;flex:1">
+
+  <!-- Round bar -->
+  <div class="round-banner">
+    <span class="round-lbl">Rodada</span>
+    <span class="round-num" id="round-display">1</span>
+    <div class="sep"></div>
+    <span class="round-lbl">Iniciativa:</span>
+    <div class="init-strip" id="init-display"></div>
+  </div>
+
+  <!-- My character selector -->
+  <div class="my-select-bar">
+    <span class="my-lbl">Meu personagem:</span>
+    <select class="my-select" id="my-player-select" onchange="setMyPlayer()">
+      <option value="">— Selecionar —</option>
+    </select>
+    <span style="font-family:'Crimson Text',serif;font-size:12px;font-style:italic;color:var(--text3)">Seu card ficará destacado</span>
+  </div>
+
+  <!-- Cards -->
+  <div class="players-grid" id="players-grid-view"></div>
+
+  <!-- Log -->
+  <div class="log-panel">
+    <div class="log-toggle" onclick="toggleLog()">
+      <span class="log-toggle-title">📜 Registro de ações</span>
+      <span class="log-chevron" id="log-chevron">▼</span>
+    </div>
+    <div id="log-view" style="display:none"></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span>Ruptura Sistema © 2026</span>
+  <span id="player-footer">Modo Jogador — Somente leitura</span>
+  <span id="sync-info">—</span>
+</div>
+
+</div>
+<script>
+const STORAGE_KEY='ruptura_session';
+const AVAIL_COLORS=['#5c2d0e','#0e2d5c','#0e5c2d','#5c0e2d','#2d0e5c','#0e4a4a'];
+
+let connected=false;
+let salaCode='';
+let myPlayerId=null;
+let myPlayerName='';
+let lastRound=0;
+let lastPlayerHash='';
+
+function initials(s){return s.split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'??'}
+function clamp(v,mn,mx){return Math.max(mn,Math.min(mx,v))}
+function pct(c,m){return Math.round(clamp(c/m*100,0,100))}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw)return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+
+function connect(){
+  const code=document.getElementById('code-input').value.trim().toUpperCase();
+  const name=document.getElementById('player-name-input').value.trim();
+  document.getElementById('conn-err').textContent='';
+  if(!code){document.getElementById('conn-err').textContent='Insira o código da sala.';return;}
+  const st=loadState();
+  if(!st||st.salaCode!==code){
+    document.getElementById('conn-err').textContent='Código não encontrado. Verifique com o Mestre.';
+    return;
+  }
+  salaCode=code;
+  myPlayerName=name;
+  connected=true;
+  document.getElementById('connect-screen').style.display='none';
+  document.getElementById('game-screen').style.display='flex';
+  const hr=document.getElementById('header-right');
+  hr.innerHTML=`<div class="live-badge ok" id="conn-status"><span class="live-dot ok"></span><span>Conectado</span></div>
+  <div class="sala-pill">${code}</div>
+  <button class="btn-disconnect" onclick="disconnect()">Sair</button>`;
+  document.getElementById('player-footer').textContent=name?`Jogador: ${name}`:'Modo Jogador';
+  renderGame(st);
+  startPolling();
+}
+
+function disconnect(){
+  connected=false;
+  salaCode='';
+  myPlayerId=null;
+  clearInterval(pollInterval);
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('connect-screen').style.display='flex';
+  const hr=document.getElementById('header-right');
+  hr.innerHTML=`<div class="live-badge off"><span class="live-dot off"></span><span>Desconectado</span></div>`;
+}
+
+let pollInterval=null;
+function startPolling(){
+  pollInterval=setInterval(()=>{
+    const st=loadState();
+    if(!st){document.getElementById('sync-info').textContent='⚠ Mestre offline';return;}
+    const hash=JSON.stringify(st.players)+st.round+JSON.stringify(st.log&&st.log[0]);
+    if(hash!==lastPlayerHash){lastPlayerHash=hash;renderGame(st);}
+    document.getElementById('sync-info').textContent='Sinc. '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  },1000);
+}
+
+function setMyPlayer(){
+  const sel=document.getElementById('my-player-select');
+  myPlayerId=sel.value?parseInt(sel.value):null;
+  const st=loadState();
+  if(st)renderGame(st);
+}
+
+function badgeInfo(p){
+  if(p.fallen)return{lbl:'Caído',cls:'badge-fallen'};
+  const r=p.hp/p.hpMax;
+  if(r<=0.25)return{lbl:'Crítico',cls:'badge-crit'};
+  if(r<=0.5)return{lbl:'Ferido',cls:'badge-low'};
+  return{lbl:'Ativo',cls:'badge-ok'};
+}
+
+function renderGame(st){
+  // Round
+  document.getElementById('round-display').textContent=st.round;
+
+  // Players select
+  const sel=document.getElementById('my-player-select');
+  const prev=sel.value;
+  const active=st.players.filter(p=>p.active);
+  sel.innerHTML='<option value="">— Selecionar —</option>'+
+    active.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  if(prev)sel.value=prev;
+
+  // Initiative
+  const sorted=[...active].sort((a,b)=>b.init-a.init);
+  document.getElementById('init-display').innerHTML=
+    sorted.map((p,i)=>`<span class="init-chip${i===0?' current':''}">${p.name} (${p.init})</span>`).join('');
+
+  // Cards
+  document.getElementById('players-grid-view').innerHTML=active.map(p=>{
+    const b=badgeInfo(p);
+    const col=AVAIL_COLORS[(p.id-1)%AVAIL_COLORS.length];
+    const isMe=myPlayerId===p.id;
+    const conds=p.conditions.map(c=>`<span class="cond-tag ct-${c.toLowerCase()}">${c}</span>`).join('');
+    return`<div class="pc-card${p.fallen?' fallen':''}${isMe?' my-card':''}">
+  <div class="pc-head">
+    <div class="pc-avatar" style="background:${col}">${initials(p.name)}</div>
+    <div>
+      <div class="pc-name">${p.name}${isMe?'':''}</div>
+      <div class="pc-class">${p.cls}</div>
+    </div>
+    ${isMe?'<span class="you-badge">Você</span>':''}
+    <span class="pc-badge ${b.cls}">${b.lbl}</span>
+  </div>
+  <div class="pc-bars">
+    <div class="bar-row">
+      <span class="bar-icon">❤</span>
+      <span class="bar-lbl">HP</span>
+      <div class="bar-track"><div class="bar-fill hp" style="width:${pct(p.hp,p.hpMax)}%"></div></div>
+      <span class="bar-val">${p.hp} / ${p.hpMax}</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-icon">◎</span>
+      <span class="bar-lbl">Fluxo</span>
+      <div class="bar-track"><div class="bar-fill mp" style="width:${pct(p.mp,p.mpMax)}%"></div></div>
+      <span class="bar-val">${p.mp} / ${p.mpMax}</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-icon">⚡</span>
+      <span class="bar-lbl">Energia</span>
+      <div class="bar-track"><div class="bar-fill en" style="width:${pct(p.en,p.enMax)}%"></div></div>
+      <span class="bar-val">${p.en} / ${p.enMax}</span>
+    </div>
+  </div>
+  <div class="conds">${conds||'<span class="no-cond">Sem condições ativas</span>'}</div>
+</div>`;
+  }).join('')||'<div style="grid-column:1/-1;font-family:Cinzel,serif;font-size:12px;color:var(--gold-d);text-align:center;padding:30px;letter-spacing:1px">Aguardando o Mestre adicionar personagens...</div>';
+
+  // Log
+  if(st.log&&st.log.length){
+    const lv=document.getElementById('log-view');
+    if(lv.style.display!=='none'){
+      lv.innerHTML='<div class="log-list">'+st.log.slice(0,30).map(l=>`<div class="log-entry ${l.cls}"><span class="log-time">${l.time}</span><span class="log-txt">${l.txt}</span></div>`).join('')+'</div>';
+    }
+  }
+
+  // New round alert
+  if(st.round!==lastRound&&lastRound!==0){
+    flashRound(st.round);
+  }
+  lastRound=st.round;
+}
+
+function flashRound(n){
+  const el=document.getElementById('round-display');
+  el.style.color=AVAIL_COLORS[1];
+  el.style.transition='color .1s';
+  setTimeout(()=>{el.style.color='var(--parch)';},1000);
+}
+
+function toggleLog(){
+  const el=document.getElementById('log-view');
+  const ch=document.getElementById('log-chevron');
+  const open=el.style.display==='block';
+  el.style.display=open?'none':'block';
+  ch.classList.toggle('open',!open);
+  if(!open){
+    const st=loadState();
+    if(st&&st.log){
+      el.innerHTML='<div class="log-list">'+st.log.slice(0,30).map(l=>`<div class="log-entry ${l.cls}"><span class="log-time">${l.time}</span><span class="log-txt">${l.txt}</span></div>`).join('')+'</div>';
+    }
+  }
+}
+
+// Auto-fill code from URL param (optional convenience)
+const params=new URLSearchParams(location.search);
+const codeParam=params.get('sala');
+if(codeParam){document.getElementById('code-input').value=codeParam.toUpperCase();}
+</script>
+</body>
+</html>
